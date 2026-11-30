@@ -119,7 +119,7 @@ function StickerStrip({ day }: { day: number }) {
     <View style={{ marginBottom: 8 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
         {[...Array(SLOTS)].map((_, k) => k < shown
-          ? <View key={k} style={[{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' }, shadow]}><Sticker i={Math.max(0, wins - shown + k)} /></View>
+          ? <View key={k} style={[{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.surface, alignItems: 'center', justifyContent: 'center' }, shadow]}><Sticker i={Math.max(0, wins - shown + k)} size={26} /></View>
           : <View key={k} style={{ width: 40, height: 40, borderRadius: 12, borderWidth: 2, borderStyle: 'dashed', borderColor: C.line }} />)}
       </View>
       <View style={{ flexDirection: 'row', marginTop: 16 }}>
