@@ -15,10 +15,13 @@ import SongMenu from '@/components/SongMenu';
 
 // Earned stickers sit on raised, coloured tiles, like stickers stuck on a chart.
 const TILES = [C.surface, C.brandSoft, C.waterSoft, C.sunSoft, C.mealSoft];
+const COLS = 6, GAP = 8;
 
 export default function Kid() {
   useApp();
   const [menu, setMenu] = useState(false);
+  const [gridW, setGridW] = useState(0);
+  const tile = Math.floor((gridW - GAP * (COLS - 1)) / COLS);
   const nm = S.child.name, stars = starsNow();
   const wins = Math.max(0, S.events.filter(e => isPotty(e) && e.outcome === 'success').length - (S.stickerBase ?? 0)); const filled = wins % 30, page = Math.floor(wins / 30) + 1;
   const resetStars = () => confirmAsk('Reset stars?', `${nm}'s stars go back to 0 and the sticker chart starts a fresh page. Logs and progress aren't affected.`, 'Reset', () => { update(s => { s.spent = starsEarned(); s.stickerBase = s.events.filter(e => isPotty(e) && e.outcome === 'success').length; }); toast('Stars reset', 'A fresh start for the next reward'); });
@@ -38,8 +41,14 @@ export default function Kid() {
       </View>
       <View ref={tourRef('kid-stickers')} collapsable={false}><Card>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}><Label>Sticker chart{page > 1 ? ` · page ${page}` : ''}</Label><Sub>{filled}/30</Sub></View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
-          {[...Array(30)].map((_, i) => <View key={i} style={[{ width: '14.2%', aspectRatio: 1, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, i < filled ? { backgroundColor: TILES[i % TILES.length], ...shadow } : { borderWidth: 2, borderStyle: 'dashed', borderColor: C.line }]}>{i < filled ? <Sticker i={i + (page - 1) * 30} /> : null}</View>)}
+        {/* Six across, sized in whole points from the measured width, so every phone draws the same even grid. */}
+        <View onLayout={e => setGridW(e.nativeEvent.layout.width)} style={{ marginTop: 12, gap: GAP }}>
+          {gridW ? [0, 1, 2, 3, 4].map(row => <View key={row} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            {[0, 1, 2, 3, 4, 5].map(col => { const i = row * COLS + col; const on = i < filled; return (
+              <View key={col} style={[{ width: tile, height: tile, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, on ? { backgroundColor: TILES[i % TILES.length], ...shadow } : { backgroundColor: C.bg, borderWidth: 1.5, borderColor: C.line }]}>
+                {on ? <Sticker i={i + (page - 1) * 30} size={Math.round(tile * 0.62)} /> : null}
+              </View>); })}
+          </View>) : null}
         </View>
         <Sub style={{ marginTop: 12 }}>A new sticker for every success on the potty</Sub>
       </Card></View>
