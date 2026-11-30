@@ -60,7 +60,9 @@ export default function Root() {
     const toSignIn = (why?: string) => { cancelAll(); signOut(); update(s => { s.account = null; }); if (why) toast(why, 'Sign in again once your subscription is active'); };
     const check = () => {
       if (__DEV__ && Platform.OS === 'web' && (globalThis as any).localStorage?.getItem('potty-dev-preview')) return; // local design preview only
-      if (!S.account || S.account.guest) return;   // no account to check when using the app without signing in
+      if (!S.account) return;
+      // Started without an account on an earlier version: ask for the order sign-in. Logs stay on the phone.
+      if (S.account.guest) { update(s => { s.account = null; }); return; }
       ensureSession().then(async st => {
         if (st === 'signed-out') return toSignIn();
         if (st !== 'ok') return;   // offline: keep going with the last known plan
